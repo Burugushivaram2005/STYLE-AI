@@ -1,0 +1,28 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Successful - STYLE AI</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>STYLE AI</h1>
+    <nav>
+        <a href="/">Home</a>
+    </nav>
+</header>
+
+<section class="success-card">
+    <h2>Login Successful!</h2>
+    <p>Welcome back, {{ username }}!</p>
+    <p>Enjoy discovering your fashion style.</p>
+    <a href="/" class="btn">Explore Products</a>
+</section>
+
+</body>
+</html>

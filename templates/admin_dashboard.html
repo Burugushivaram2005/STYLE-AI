@@ -1,0 +1,198 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>STYLE AI - Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 26px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #dc2626;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .container {
+            padding: 40px 6%;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 17px;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .management {
+            margin-top: 35px;
+        }
+
+        .management h2 {
+            margin-bottom: 18px;
+        }
+
+        .management-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .management-buttons a {
+            display: inline-block;
+            padding: 14px 24px;
+            background: #15803d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .management-buttons a:hover {
+            background: #166534;
+        }
+
+        .management-buttons .orders {
+            background: #2563eb;
+        }
+
+        .management-buttons .orders:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>STYLE AI | Admin Panel</h1>
+
+    <a href="{{ url_for('admin_logout') }}">Logout</a>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Welcome, {{ admin_username }}!</h2>
+        <p>Manage and monitor your STYLE AI fashion store.</p>
+    </div>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Users</h3>
+            <p>{{ total_users }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Products</h3>
+            <p>{{ total_products }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Orders</h3>
+            <p>{{ total_orders }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Interactions</h3>
+            <p>{{ total_interactions }}</p>
+        </div>
+
+    </div>
+
+    <!-- MANAGEMENT OPTIONS -->
+
+    <div class="management">
+
+        <h2>Manage Your Store</h2>
+
+        <div class="management-buttons">
+
+            <a href="{{ url_for('admin_products') }}">
+                Manage Products
+            </a>
+
+            <a class="orders" href="{{ url_for('admin_orders') }}">
+                Manage Orders
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    STYLE AI - Admin Dashboard
+</footer>
+
+</body>
+</html>

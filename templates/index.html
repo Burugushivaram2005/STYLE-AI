@@ -1,0 +1,520 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>STYLE AI - Fashion Store</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>STYLE AI</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#products">Shop</a>
+        <a href="#recommendations">AI Recommendations</a>
+
+        <a href="{{ url_for('cart') }}">
+            Cart (<span id="cartCount">0</span>)
+        </a>
+
+        {% if username %}
+            <span>Welcome, {{ username }}!</span>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/register">Register</a>
+            <a href="/login">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <h2>Discover Your Perfect Style</h2>
+
+    <p>
+        Smart fashion recommendations powered by Artificial Intelligence.
+    </p>
+
+    <a href="#products" class="btn">Explore Collection</a>
+
+</section>
+
+
+<!-- PRODUCTS SECTION -->
+
+<section id="products">
+
+    <h2>Trending Collection</h2>
+
+    <div class="filters">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search clothing..."
+        >
+
+        <select id="categoryFilter">
+
+            <option value="all">All Categories</option>
+
+            {% for product in products %}
+
+                <option value="{{ product.category | lower }}">
+                    {{ product.category }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+
+    <div class="products">
+
+        {% for product in products %}
+
+        <div class="product"
+             data-category="{{ product.category | lower }}"
+             data-product-id="{{ product.product_id }}">
+
+            {% if product.image_url %}
+
+                <img
+                    src="{{ product.image_url }}"
+                    alt="{{ product.product_name }}"
+                >
+
+            {% else %}
+
+                <div class="no-image">
+                    No Image Available
+                </div>
+
+            {% endif %}
+
+
+            <h3>{{ product.product_name }}</h3>
+
+            <p>₹{{ product.price }}</p>
+
+            <p>{{ product.description }}</p>
+
+
+            <button type="button">
+                Add to Cart
+            </button>
+
+            <br><br>
+
+            <a
+                href="{{ url_for('recommendations', product_id=product.product_id) }}"
+                class="recommendation-link"
+            >
+                AI Recommendations
+            </a>
+
+        </div>
+
+        {% else %}
+
+            <p>No products available in the database.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- CART PREVIEW -->
+
+<section id="cart">
+
+    <h2>Shopping Cart</h2>
+
+    <div id="cartItems">
+        <p>Your cart is empty.</p>
+    </div>
+
+    <h3>
+        Total: ₹<span id="cartTotal">0.00</span>
+    </h3>
+
+    <br>
+
+    <a href="{{ url_for('cart') }}" class="btn">
+        View Full Cart
+    </a>
+
+</section>
+
+
+<!-- AI RECOMMENDATIONS -->
+
+<section id="recommendations">
+
+    <h2>AI Personalized Recommendations</h2>
+
+    <p>
+        Discover products selected for your interests.
+    </p>
+
+    {% if username %}
+
+        <a href="{{ url_for('personalized') }}" class="btn">
+            View My Recommendations
+        </a>
+
+    {% else %}
+
+        <p>Login to explore your personalized recommendations.</p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>
+        © 2026 STYLE AI | AI Fashion Recommendation System
+    </p>
+
+</footer>
+
+
+<script>
+
+// ==========================================
+// SEARCH AND CATEGORY FILTER
+// ==========================================
+
+const searchInput = document.getElementById("searchInput");
+
+const categoryFilter = document.getElementById("categoryFilter");
+
+
+function filterProducts() {
+
+    const searchText = searchInput.value.toLowerCase();
+
+    const selectedCategory = categoryFilter.value;
+
+    const productCards = document.querySelectorAll(".product");
+
+
+    productCards.forEach(product => {
+
+        const productName =
+            product.querySelector("h3").textContent.toLowerCase();
+
+        const category = product.dataset.category;
+
+        const matchesSearch = productName.includes(searchText);
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            selectedCategory === category;
+
+
+        product.style.display =
+            matchesSearch && matchesCategory ? "block" : "none";
+
+    });
+
+}
+
+
+searchInput.addEventListener("input", filterProducts);
+
+categoryFilter.addEventListener("change", filterProducts);
+
+
+// ==========================================
+// SHOPPING CART
+// ==========================================
+
+// Load saved cart from browser storage
+
+let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+
+const cartCount = document.getElementById("cartCount");
+
+const cartItems = document.getElementById("cartItems");
+
+const cartTotal = document.getElementById("cartTotal");
+
+
+// ==========================================
+// SAVE CART
+// ==========================================
+
+function saveCart() {
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+}
+
+
+// ==========================================
+// ADD PRODUCTS TO CART
+// ==========================================
+
+const addButtons = document.querySelectorAll(".product button");
+
+
+addButtons.forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+        const product = button.closest(".product");
+
+        const name =
+            product.querySelector("h3").textContent.trim();
+
+        const price = Number(
+            product.querySelector("p").textContent.replace("₹", "").trim()
+        );
+
+        const productId = Number(product.dataset.productId);
+
+
+        // Check whether product already exists
+
+        const existingProduct = cart.find(
+            item => Number(item.product_id) === productId
+        );
+
+
+        if (existingProduct) {
+
+            existingProduct.quantity += 1;
+
+        } else {
+
+            cart.push({
+
+                product_id: productId,
+
+                name: name,
+
+                price: price,
+
+                quantity: 1
+
+            });
+
+        }
+
+
+        saveCart();
+
+        updateCart();
+
+
+        // Track cart interaction
+
+        try {
+
+            const response = await fetch("/track_interaction", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    product_id: productId,
+
+                    interaction_type: "cart"
+
+                })
+
+            });
+
+
+            if (!response.ok) {
+                console.error("Cart interaction could not be tracked.");
+            }
+
+        } catch (error) {
+
+            console.error("Interaction tracking failed:", error);
+
+        }
+
+    });
+
+});
+
+
+// ==========================================
+// TRACK PRODUCT VIEWS
+// ==========================================
+
+const recommendationLinks = document.querySelectorAll(
+    ".recommendation-link"
+);
+
+
+recommendationLinks.forEach(link => {
+
+    link.addEventListener("click", async function(event) {
+
+        event.preventDefault();
+
+        const productCard = link.closest(".product");
+
+        const productId = Number(productCard.dataset.productId);
+
+
+        try {
+
+            await fetch("/track_interaction", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    product_id: productId,
+
+                    interaction_type: "view"
+
+                })
+
+            });
+
+        } catch (error) {
+
+            console.error("View tracking failed:", error);
+
+        }
+
+
+        window.location.href = link.href;
+
+    });
+
+});
+
+
+// ==========================================
+// UPDATE CART DISPLAY
+// ==========================================
+
+function updateCart() {
+
+    cartItems.innerHTML = "";
+
+    let total = 0;
+
+    let count = 0;
+
+
+    cart.forEach((item, index) => {
+
+        const quantity = Number(item.quantity || 1);
+
+        const price = Number(item.price || 0);
+
+        const subtotal = price * quantity;
+
+
+        total += subtotal;
+
+        count += quantity;
+
+
+        const div = document.createElement("div");
+
+        const itemText = document.createElement("p");
+
+
+        itemText.textContent =
+            `${item.name} - ₹${price} × ${quantity} = ₹${subtotal.toFixed(2)}`;
+
+
+        const removeButton = document.createElement("button");
+
+        removeButton.textContent = "Remove";
+
+
+        removeButton.addEventListener("click", () => {
+
+            removeItem(index);
+
+        });
+
+
+        itemText.appendChild(removeButton);
+
+        div.appendChild(itemText);
+
+        cartItems.appendChild(div);
+
+    });
+
+
+    cartCount.textContent = count;
+
+    cartTotal.textContent = total.toFixed(2);
+
+
+    if (cart.length === 0) {
+
+        cartItems.innerHTML = "<p>Your cart is empty.</p>";
+
+    }
+
+}
+
+
+// ==========================================
+// REMOVE PRODUCTS FROM CART
+// ==========================================
+
+function removeItem(index) {
+
+    cart.splice(index, 1);
+
+    saveCart();
+
+    updateCart();
+
+}
+
+
+// ==========================================
+// INITIAL CART DISPLAY
+// ==========================================
+
+updateCart();
+
+</script>
+
+</body>
+</html>
+

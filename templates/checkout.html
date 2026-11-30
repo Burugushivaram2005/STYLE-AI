@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STYLE AI - Checkout</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .summary {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .summary p {
+            margin: 10px 0;
+            color: #334155;
+        }
+
+        .total {
+            font-size: 22px;
+            font-weight: bold;
+            color: #172554;
+            margin-top: 15px;
+        }
+
+        .place-order {
+            background: #15803d;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Checkout</h1>
+
+    <p>Review your order before placing it.</p>
+
+    <div class="summary">
+
+        <h2>Order Summary</h2>
+
+        <div id="checkoutItems"></div>
+
+        <p class="total">
+            Total: ₹<span id="checkoutTotal">0.00</span>
+        </p>
+
+    </div>
+
+    <button class="place-order" id="placeOrderButton">
+        Place Demo Order
+    </button>
+
+    <br>
+
+    <a href="{{ url_for('cart') }}" class="back">
+        ← Back to Cart
+    </a>
+
+</div>
+
+
+<script>
+
+const cartItems = JSON.parse(
+    localStorage.getItem("cart") || "[]"
+);
+
+const checkoutItems = document.getElementById("checkoutItems");
+
+const checkoutTotal = document.getElementById("checkoutTotal");
+
+const placeOrderButton = document.getElementById("placeOrderButton");
+
+
+let total = 0;
+
+
+function displayCheckout() {
+
+    checkoutItems.innerHTML = "";
+
+    total = 0;
+
+    if (cartItems.length === 0) {
+
+        checkoutItems.textContent = "Your cart is empty.";
+
+        placeOrderButton.disabled = true;
+
+        checkoutTotal.textContent = "0.00";
+
+        return;
+
+    }
+
+    cartItems.forEach(item => {
+
+        const quantity = Number(item.quantity || 1);
+
+        const price = Number(item.price || 0);
+
+        const subtotal = price * quantity;
+
+        total += subtotal;
+
+
+        const p = document.createElement("p");
+
+        p.textContent =
+            `${item.name} × ${quantity} = ₹${subtotal.toFixed(2)}`;
+
+        checkoutItems.appendChild(p);
+
+    });
+
+
+    checkoutTotal.textContent = total.toFixed(2);
+
+}
+
+
+placeOrderButton.addEventListener("click", async function () {
+
+    const currentCart = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+    );
+
+    if (currentCart.length === 0) {
+
+        alert("Your cart is empty.");
+
+        return;
+
+    }
+
+    placeOrderButton.disabled = true;
+
+    placeOrderButton.textContent = "Processing...";
+
+    try {
+
+        const response = await fetch("/place-order", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                items: currentCart
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+
+            localStorage.removeItem("cart");
+
+            alert(result.message);
+
+            window.location.href = "/";
+
+        } else {
+
+            alert(result.message || "Unable to place order.");
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Something went wrong. Please try again.");
+
+    } finally {
+
+        placeOrderButton.disabled = false;
+
+        placeOrderButton.textContent = "Place Demo Order";
+
+    }
+
+});
+
+
+displayCheckout();
+
+</script>
+
+</body>
+</html>

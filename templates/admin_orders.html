@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>STYLE AI - Manage Orders</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .summary h2 {
+            color: #1e40af;
+            font-size: 22px;
+        }
+
+        .table-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        select {
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 9px 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #d97706;
+        }
+
+        .shipped {
+            color: #2563eb;
+        }
+
+        .delivered {
+            color: #16a34a;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Manage Customer Orders</h1>
+
+    <a class="back" href="{{ url_for('admin_dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+    <div class="summary">
+        <h2>Total Orders: {{ orders|length }}</h2>
+    </div>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Total Amount</th>
+                    <th>Current Status</th>
+                    <th>Update Status</th>
+                    <th>Order Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for order in orders %}
+
+                <tr>
+
+                    <td>{{ order.order_id }}</td>
+
+                    <td>{{ order.username or 'Unknown' }}</td>
+
+                    <td>{{ order.email or 'N/A' }}</td>
+
+                    <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+
+                    <td>
+                        <span class="status
+                            {% if order.order_status == 'Pending' %}pending
+                            {% elif order.order_status == 'Shipped' %}shipped
+                            {% elif order.order_status == 'Delivered' %}delivered
+                            {% endif %}">
+                            {{ order.order_status }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <form method="POST"
+                              action="{{ url_for('admin_update_order_status', order_id=order.order_id) }}">
+
+                            <select name="order_status" required>
+
+                                <option value="Pending"
+                                    {% if order.order_status == 'Pending' %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="Shipped"
+                                    {% if order.order_status == 'Shipped' %}selected{% endif %}>
+                                    Shipped
+                                </option>
+
+                                <option value="Delivered"
+                                    {% if order.order_status == 'Delivered' %}selected{% endif %}>
+                                    Delivered
+                                </option>
+
+                            </select>
+
+                            <button type="submit">
+                                Update
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                    <td>{{ order.order_date }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty">
+                        No orders available yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+

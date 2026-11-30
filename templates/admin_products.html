@@ -1,0 +1,188 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STYLE AI - Manage Products</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .top-buttons {
+            margin-bottom: 20px;
+        }
+
+        .top-buttons a {
+            display: inline-block;
+            padding: 11px 18px;
+            margin-right: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            background: #172554;
+        }
+
+        .top-buttons .add {
+            background: #15803d;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .edit-button {
+            display: inline-block;
+            padding: 8px 13px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .edit-button:hover {
+            background: #1d4ed8;
+        }
+
+        .count {
+            margin-bottom: 15px;
+            color: #475569;
+        }
+        .delete-button {
+    padding: 8px 13px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+.delete-button:hover {
+    background: #b91c1c;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Manage Products</h1>
+
+    <div class="top-buttons">
+        <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+
+        <a class="add" href="{{ url_for('admin_add_product') }}">
+            + Add New Product
+        </a>
+    </div>
+
+    <p class="count">
+        Total Products: {{ products|length }}
+    </p>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+                    <td>{{ product.product_id }}</td>
+
+                    <td>{{ product.product_name }}</td>
+
+                    <td>{{ product.category }}</td>
+
+                    <td>{{ product.description }}</td>
+
+                    <td>₹{{ product.price }}</td>
+
+                    <td>
+    <a class="edit-button"
+       href="{{ url_for('admin_edit_product', product_id=product.product_id) }}">
+        Edit
+    </a>
+
+    <form method="POST"
+          action="{{ url_for('admin_delete_product', product_id=product.product_id) }}"
+          style="display:inline;"
+          onsubmit="return confirm('Are you sure you want to delete this product?');">
+
+        <button type="submit" class="delete-button">
+            Delete
+        </button>
+
+    </form>
+</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+

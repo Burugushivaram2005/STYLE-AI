@@ -1,0 +1,121 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>STYLE AI - Recommendations</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .recommendation-container {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .recommendation-card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+
+        .recommendation-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+        }
+
+        .similarity {
+            color: green;
+            font-weight: bold;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin: 25px;
+            padding: 12px 22px;
+            background: #172554;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>STYLE AI</h1>
+
+    <nav>
+        <a href="/">Home</a>
+
+        {% if username %}
+            <span>Welcome, {{ username }}!</span>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<section class="recommendation-container">
+
+    <h2>AI Recommended Products</h2>
+
+    <p>Discover clothing selected based on product similarity.</p>
+
+    <div class="recommendation-grid">
+
+        {% for product in products %}
+
+        <div class="recommendation-card">
+
+            {% if product.image_url %}
+                <img src="{{ product.image_url }}"
+                     alt="{{ product.product_name }}">
+            {% else %}
+                <p>No Image Available</p>
+            {% endif %}
+
+            <h3>{{ product.product_name }}</h3>
+
+            <p>Category: {{ product.category }}</p>
+
+            <p><strong>Price: ₹{{ product.price }}</strong></p>
+
+            <p>{{ product.description }}</p>
+
+            <p class="similarity">
+                Similarity Score:
+                {{ "%.2f"|format(product.similarity_score) }}
+            </p>
+
+        </div>
+
+        {% else %}
+
+            <p>No similar products found.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="/" class="back-button">Back to Shop</a>
+
+</section>
+
+</body>
+</html>

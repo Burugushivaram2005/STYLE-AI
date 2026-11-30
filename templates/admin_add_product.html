@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>STYLE AI - Add Product</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px 6%;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>STYLE AI | Add Product</h1>
+</header>
+
+<div class="container">
+
+    <h2>Add New Product</h2>
+
+    <p class="subtitle">
+        Enter the details of your new fashion product.
+    </p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('admin_add_product') }}">
+
+        <label>Product Name</label>
+        <input
+            type="text"
+            name="product_name"
+            placeholder="Example: Blue Cotton T-Shirt"
+            required
+        >
+
+        <label>Category</label>
+        <select name="category" required>
+            <option value="">Select Category</option>
+            <option value="T-Shirt">T-Shirt</option>
+            <option value="Shirt">Shirt</option>
+            <option value="Jeans">Jeans</option>
+            <option value="Dress">Dress</option>
+            <option value="Shoes">Shoes</option>
+        </select>
+
+        <label>Description</label>
+        <textarea
+            name="description"
+            placeholder="Enter product description"
+            required
+        ></textarea>
+
+        <label>Price (₹)</label>
+        <input
+            type="number"
+            name="price"
+            min="0.01"
+            step="0.01"
+            placeholder="Example: 799"
+            required
+        >
+
+        <label>Image URL</label>
+        <input
+            type="url"
+            name="image_url"
+            placeholder="Enter product image URL"
+        >
+
+        <button type="submit">Add Product</button>
+
+    </form>
+
+    <a class="back"
+       href="{{ url_for('admin_products') }}">
+        ← Back to Products
+    </a>
+
+</div>
+
+</body>
+</html>

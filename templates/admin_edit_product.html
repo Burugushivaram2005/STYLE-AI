@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product - STYLE AI</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #172554;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        .error {
+            color: #dc2626;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Product</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <label>Product Name</label>
+        <input
+            type="text"
+            name="product_name"
+            value="{{ product.product_name }}"
+            required
+        >
+
+        <label>Category</label>
+        <select name="category" required>
+            {% for category in ["T-Shirt", "Shirt", "Jeans", "Dress", "Shoes"] %}
+                <option value="{{ category }}"
+                    {% if product.category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Description</label>
+        <textarea name="description" required>{{ product.description }}</textarea>
+
+        <label>Price (₹)</label>
+        <input
+            type="number"
+            name="price"
+            value="{{ product.price }}"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+        <label>Image URL</label>
+        <input
+            type="url"
+            name="image_url"
+            value="{{ product.image_url or '' }}"
+        >
+
+        <button type="submit">Update Product</button>
+
+    </form>
+
+    <a class="back" href="{{ url_for('admin_products') }}">
+        Back to Products
+    </a>
+
+</div>
+
+</body>
+</html>

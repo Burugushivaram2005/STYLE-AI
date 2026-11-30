@@ -1,0 +1,294 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>STYLE AI - Shopping Cart</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 25px;
+        }
+
+        .cart-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .cart-item h3 {
+            color: #172554;
+        }
+
+        .cart-item p {
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .remove-button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .summary {
+            margin-top: 25px;
+            text-align: right;
+        }
+
+        .summary h2 {
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .checkout-button {
+            display: inline-block;
+            background: #15803d;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .checkout-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Shopping Cart</h1>
+
+    <div class="cart-box">
+
+        <div id="cartItems"></div>
+
+        <div class="summary">
+
+            <h2>Total: ₹<span id="cartTotal">0.00</span></h2>
+
+            <button
+                type="button"
+                class="checkout-button"
+                id="checkoutButton"
+                disabled
+            >
+                Proceed to Checkout
+            </button>
+
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-button">
+        ← Continue Shopping
+    </a>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// DISPLAY CART
+// ==========================================
+
+function displayCart() {
+
+    const cartItems = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+    );
+
+    const container = document.getElementById("cartItems");
+
+    const totalElement = document.getElementById("cartTotal");
+
+    const checkoutButton = document.getElementById("checkoutButton");
+
+    container.innerHTML = "";
+
+    if (cartItems.length === 0) {
+
+        container.innerHTML =
+            '<div class="empty">Your cart is empty.</div>';
+
+        totalElement.textContent = "0.00";
+
+        checkoutButton.disabled = true;
+
+        return;
+
+    }
+
+    let total = 0;
+
+    cartItems.forEach((item, index) => {
+
+        const quantity = Number(item.quantity || 1);
+
+        const price = Number(item.price || 0);
+
+        const subtotal = price * quantity;
+
+        total += subtotal;
+
+
+        const div = document.createElement("div");
+
+        div.className = "cart-item";
+
+
+        const details = document.createElement("div");
+
+        const name = document.createElement("h3");
+
+        const priceText = document.createElement("p");
+
+
+        name.textContent = item.name || "Product";
+
+        priceText.textContent =
+            "₹" + price.toFixed(2) +
+            " × " + quantity +
+            " = ₹" + subtotal.toFixed(2);
+
+
+        details.append(name, priceText);
+
+
+        const removeButton = document.createElement("button");
+
+        removeButton.className = "remove-button";
+
+        removeButton.textContent = "Remove";
+
+
+        removeButton.addEventListener("click", function () {
+
+            removeItem(index);
+
+        });
+
+
+        div.append(details, removeButton);
+
+        container.appendChild(div);
+
+    });
+
+
+    totalElement.textContent = total.toFixed(2);
+
+    checkoutButton.disabled = false;
+
+}
+
+
+// ==========================================
+// REMOVE PRODUCT
+// ==========================================
+
+function removeItem(index) {
+
+    const cartItems = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+    );
+
+    cartItems.splice(index, 1);
+
+    localStorage.setItem("cart", JSON.stringify(cartItems));
+
+    displayCart();
+
+}
+
+
+// ==========================================
+// PROCEED TO CHECKOUT
+// ==========================================
+
+document.getElementById("checkoutButton").addEventListener(
+    "click",
+    function () {
+
+        const cartItems = JSON.parse(
+            localStorage.getItem("cart") || "[]"
+        );
+
+        if (cartItems.length === 0) {
+
+            alert("Your cart is empty.");
+
+            return;
+
+        }
+
+        window.location.href = "{{ url_for('checkout') }}";
+
+    }
+);
+
+
+// ==========================================
+// INITIAL DISPLAY
+// ==========================================
+
+displayCart();
+
+</script>
+
+</body>
+</html>
